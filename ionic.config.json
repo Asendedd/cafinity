@@ -1,0 +1,8 @@
+{
+  "name": "PGPBL-Ionic26",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular",
+  "id": "b70c8b81"
+}
