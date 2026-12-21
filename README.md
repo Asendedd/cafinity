@@ -128,8 +128,8 @@ Tampilan berikut diambil dari build produksi aplikasi pada viewport mobile `390 
 Prasyarat: Node.js 24 dan npm. Proyek ini diuji dengan Node.js `24.22.1` dan npm `11.x`.
 
 ```bash
-git clone https://github.com/Asendedd/pgpbl-ionic-26.git
-cd pgpbl-ionic-26
+git clone https://github.com/Asendedd/cafinity.git
+cd cafinity
 npm ci
 npm start
 ```
