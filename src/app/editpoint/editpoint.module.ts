@@ -4,17 +4,17 @@ import { FormsModule } from '@angular/forms';
 
 import { IonicModule } from '@ionic/angular/lazy';
 
-import { SplashscreenPageRoutingModule } from './splashscreen-routing.module';
+import { EditpointPageRoutingModule } from './editpoint-routing.module';
 
-import { SplashscreenPage } from './splashscreen.page';
+import { EditpointPage } from './editpoint.page';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    SplashscreenPageRoutingModule
+    EditpointPageRoutingModule
   ],
-  declarations: [SplashscreenPage]
+  declarations: [EditpointPage]
 })
-export class SplashscreenPageModule {}
+export class EditpointPageModule {}

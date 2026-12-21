@@ -1,30 +1,89 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Identitas</ion-title>
+  <ion-toolbar color="primary">
+    <ion-title>Cafinity</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>Kenobu</ion-card-title>
-      <ion-card-subtitle>24/SV/xxxxxx</ion-card-subtitle>
-    </ion-card-header>
-    <ion-card-content>
-      Kelas: A<br>
-      Departemen: Teknologi Kebumian<br>
-      Universitas: Universitas Gadjah Mada
-    </ion-card-content>
-  </ion-card>
+  <ion-refresher slot="fixed" (ionRefresh)="loadDashboard($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-    <ion-fab-button>
-      <ion-icon name="chevron-up-circle"></ion-icon>
-    </ion-fab-button>
-    <ion-fab-list side="top">
-      <ion-fab-button><ion-icon name="document"></ion-icon></ion-fab-button>
-      <ion-fab-button><ion-icon name="color-palette"></ion-icon></ion-fab-button>
-      <ion-fab-button><ion-icon name="globe"></ion-icon></ion-fab-button>
-    </ion-fab-list>
-  </ion-fab>
+  <div class="hero-box">
+    <h1>Cafinity</h1>
+    <p>Pemetaan kafe, warmindo, dan perpustakaan untuk nugas di Yogyakarta.</p>
+    <div class="hero-buttons">
+      <ion-button color="light" size="small" (click)="openOnMap()">
+        <ion-icon slot="start" name="map-outline"></ion-icon>
+        Buka Peta
+      </ion-button>
+      <ion-button fill="outline" color="light" size="small" routerLink="/tabs/tab3">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        Tambah Spot
+      </ion-button>
+    </div>
+  </div>
+
+  @if (usingDemo && !offline) {
+  <div class="simple-banner banner-gap">
+    <span>Menampilkan 5 data contoh Jogja.</span>
+    <ion-button size="small" [disabled]="seeding" (click)="seedJogjaData()">
+      {{ seeding ? 'Menyimpan...' : 'Simpan' }}
+    </ion-button>
+  </div>
+  }
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Ringkasan ({{ totalSpots }} Spot)</h2>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <strong class="c-kafe">{{ kafeCount }}</strong>
+        <span>Kafe</span>
+      </div>
+      <div class="stat-box">
+        <strong class="c-warmindo">{{ warmindoCount }}</strong>
+        <span>Warmindo</span>
+      </div>
+      <div class="stat-box">
+        <strong class="c-perpus">{{ perpusCount }}</strong>
+        <span>Perpus</span>
+      </div>
+    </div>
+
+    <p class="status-line">
+      Buka: <strong>{{ bukaCount }}</strong> &bull;
+      Sepi: <strong>{{ sepiCount }}</strong> &bull;
+      Ramai: <strong>{{ ramaiCount }}</strong>
+    </p>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Rekomendasi Spot</h2>
+      <ion-button fill="clear" size="small" routerLink="/tabs/tab2">Lihat Semua</ion-button>
+    </div>
+
+    @if (loading) {
+    <div class="simple-empty">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+    } @else {
+    <ion-list class="rec-list" lines="full">
+      @for (spot of recommendedSpots; track spot.key) {
+      <ion-item button detail (click)="openOnMap(spot)">
+        <div slot="start" class="simple-icon-dot" [class]="'spot-cat-' + spot.category.toLowerCase()">
+          <ion-icon [name]="getCategoryIcon(spot.category)"></ion-icon>
+        </div>
+        <ion-label>
+          <h3>{{ spot.name }}</h3>
+          <p>{{ spot.category }} &bull; {{ spot.status }}</p>
+        </ion-label>
+      </ion-item>
+      }
+    </ion-list>
+    }
+  </div>
 </ion-content>

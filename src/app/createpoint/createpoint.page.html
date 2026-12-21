@@ -1,21 +1,83 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
+  <ion-toolbar color="primary">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/maps"></ion-back-button>
     </ion-buttons>
-    <ion-title>Create Point</ion-title>
+    <ion-title>{{ editMode ? 'Edit Spot di Peta' : 'Tambah Spot di Peta' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div id="mapcreate" style="height: 400px;"></div>
-  <ion-item>
-    <ion-label position="floating">Name</ion-label>
-    <ion-input [(ngModel)]="name"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-label position="floating">Coordinates</ion-label>
-    <ion-input [(ngModel)]="coordinates"></ion-input>
-  </ion-item>
-  <ion-button expand="full" (click)="save()">Save</ion-button>
+  <div id="mapcreate" style="height: 260px;"></div>
+
+  <div class="hint-strip">
+    <ion-icon name="hand-left-outline"></ion-icon>
+    <span>Ketuk peta atau geser pin untuk menentukan titik.</span>
+  </div>
+
+  <div class="form-wrapper">
+    <ion-item lines="full">
+      <ion-input
+        label="Nama Tempat"
+        labelPlacement="stacked"
+        placeholder="Contoh: Kopi Nugas Gejayan"
+        [(ngModel)]="name">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-select
+        label="Kategori"
+        labelPlacement="stacked"
+        [(ngModel)]="category"
+        (ionChange)="onCategoryChange()">
+        @for (cat of categories; track cat) {
+          <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <div class="segment-field">
+      <ion-label>Status Saat Ini</ion-label>
+      <ion-segment [(ngModel)]="status">
+        @for (st of statuses; track st) {
+          <ion-segment-button [value]="st">
+            <ion-label>{{ st }}</ion-label>
+          </ion-segment-button>
+        }
+      </ion-segment>
+    </div>
+
+    <ion-item lines="full">
+      <ion-input
+        label="Alamat / Area"
+        labelPlacement="stacked"
+        placeholder="Contoh: Jl. Affandi, Depok, Sleman"
+        [(ngModel)]="address">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-textarea
+        label="Catatan Singkat"
+        labelPlacement="stacked"
+        [autoGrow]="true"
+        placeholder="Contoh: WiFi kencang, banyak colokan, parkir motor luas"
+        [(ngModel)]="notes">
+      </ion-textarea>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-input
+        label="Koordinat (lat, lng)"
+        labelPlacement="stacked"
+        [(ngModel)]="coordinates">
+      </ion-input>
+    </ion-item>
+
+    <ion-button expand="block" color="primary" class="save-btn" [disabled]="saving" (click)="save()">
+      <ion-icon slot="start" name="save-outline"></ion-icon>
+      {{ saving ? 'Menyimpan...' : (editMode ? 'Simpan Perubahan' : 'Simpan Spot') }}
+    </ion-button>
+  </div>
 </ion-content>

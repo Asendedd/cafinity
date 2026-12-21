@@ -1,0 +1,59 @@
+.chip-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 14px 4px;
+
+  ion-chip {
+    margin: 0;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+  }
+}
+
+.banner-gap {
+  margin: 6px 14px;
+}
+
+.spot-card {
+  margin: 10px 14px;
+}
+
+.spot-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spot-info {
+  h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.badge-gap {
+  margin-top: 10px;
+}
+
+.spot-notes {
+  margin: 8px 0 0;
+  font-size: 0.83rem;
+  color: var(--ion-text-color);
+  opacity: 0.85;
+}
+
+.spot-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--spot-card-border);
+}

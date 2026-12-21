@@ -1,17 +1,77 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Form Input</ion-title>
+  <ion-toolbar color="primary">
+    <ion-title>Tambah Spot</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-card>
+  <div class="top-action">
+    <ion-button expand="block" fill="outline" routerLink="/createpoint">
+      <ion-icon slot="start" name="map-outline"></ion-icon>
+      Pilih Titik di Peta
+    </ion-button>
+  </div>
+
+  <ion-card class="simple-card form-card">
     <ion-card-content>
-      <ion-item><ion-input label="Nama" placeholder="Isikan nama"></ion-input></ion-item>
-      <ion-item><ion-input label="NIM" placeholder="Isikan NIM"></ion-input></ion-item>
-      <ion-item><ion-input label="Kelas" placeholder="Isikan Kelas"></ion-input></ion-item>
-      <br>
-      <ion-button>Simpan</ion-button>
+      <ion-item lines="full">
+        <ion-input
+          label="Nama Tempat"
+          labelPlacement="stacked"
+          placeholder="Contoh: Ekologi Desk & Coffee"
+          [(ngModel)]="name">
+        </ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-select label="Kategori" labelPlacement="stacked" [(ngModel)]="category">
+          @for (cat of categories; track cat) {
+            <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+
+      <div class="segment-box">
+        <ion-label>Status</ion-label>
+        <ion-segment [(ngModel)]="status">
+          @for (st of statuses; track st) {
+            <ion-segment-button [value]="st">
+              <ion-label>{{ st }}</ion-label>
+            </ion-segment-button>
+          }
+        </ion-segment>
+      </div>
+
+      <ion-item lines="full">
+        <ion-input
+          label="Alamat / Area"
+          labelPlacement="stacked"
+          placeholder="Contoh: Gejayan, Seturan, Kotabaru"
+          [(ngModel)]="address">
+        </ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-textarea
+          label="Catatan"
+          labelPlacement="stacked"
+          [autoGrow]="true"
+          placeholder="Contoh: WiFi kencang, banyak colokan"
+          [(ngModel)]="notes">
+        </ion-textarea>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-input
+          label="Koordinat (lat, lng)"
+          labelPlacement="stacked"
+          [(ngModel)]="coordinates">
+        </ion-input>
+      </ion-item>
+
+      <ion-button expand="block" class="save-btn" [disabled]="saving" (click)="saveSpot()">
+        {{ saving ? 'Menyimpan...' : 'Simpan Spot' }}
+      </ion-button>
     </ion-card-content>
   </ion-card>
 </ion-content>

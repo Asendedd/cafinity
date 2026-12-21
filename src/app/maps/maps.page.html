@@ -1,14 +1,53 @@
 <ion-header [translucent]="true">
-    <ion-toolbar>
-        <ion-title>Maps</ion-title>
-        <ion-buttons slot="end">
-            <ion-button routerLink="/createpoint">
-                <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
-            </ion-button>
-        </ion-buttons>
-    </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-title>Peta Cafinity</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="recenterJogja()" title="Pusatkan ke Jogja">
+        <ion-icon slot="icon-only" name="locate-outline"></ion-icon>
+      </ion-button>
+      <ion-button routerLink="/createpoint" title="Tambah Spot Baru">
+        <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar class="map-filter-toolbar">
+    <div class="map-filter-row">
+      @for (cat of categories; track cat) {
+        <ion-chip
+          [color]="selectedCategory === cat ? 'primary' : 'medium'"
+          [outline]="selectedCategory !== cat"
+          (click)="selectCategory(cat)">
+          <ion-label>{{ cat }}</ion-label>
+        </ion-chip>
+      }
+    </div>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-    <div id="map" style="height: 100%;"></div>
+  <div class="map-container">
+    <div id="map"></div>
+
+    @if (usingDemo) {
+      <div class="demo-pill">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>{{ offline ? 'Offline · Data contoh Jogja' : 'Data contoh Jogja (5 titik)' }}</span>
+      </div>
+    }
+
+    <div class="map-legend">
+      <div class="legend-item">
+        <span class="dot dot-kafe"></span>
+        <span>Kafe</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot dot-warmindo"></span>
+        <span>Warmindo</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot dot-perpus"></span>
+        <span>Perpus</span>
+      </div>
+    </div>
+  </div>
 </ion-content>

@@ -1,0 +1,94 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/maps"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Edit Spot</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @if (notFound) {
+    <div class="not-found">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <h3>Spot tidak ditemukan</h3>
+      <p>Data spot mungkin sudah dihapus dari Firebase.</p>
+      <ion-button routerLink="/tabs/maps">Kembali ke Peta</ion-button>
+    </div>
+  } @else {
+    <div id="mapedit" style="height: 260px;"></div>
+
+    <div class="hint-strip">
+      <ion-icon name="hand-left-outline"></ion-icon>
+      <span>Ketuk peta atau geser pin untuk ubah lokasi.</span>
+    </div>
+
+    <div class="form-wrapper">
+      <ion-item lines="full">
+        <ion-input
+          label="Nama Tempat"
+          labelPlacement="stacked"
+          [(ngModel)]="name">
+        </ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-select
+          label="Kategori"
+          labelPlacement="stacked"
+          [(ngModel)]="category"
+          (ionChange)="onCategoryChange()">
+          @for (cat of categories; track cat) {
+            <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+
+      <div class="segment-field">
+        <ion-label>Status Saat Ini</ion-label>
+        <ion-segment [(ngModel)]="status">
+          @for (st of statuses; track st) {
+            <ion-segment-button [value]="st">
+              <ion-label>{{ st }}</ion-label>
+            </ion-segment-button>
+          }
+        </ion-segment>
+      </div>
+
+      <ion-item lines="full">
+        <ion-input
+          label="Alamat / Area"
+          labelPlacement="stacked"
+          [(ngModel)]="address">
+        </ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-textarea
+          label="Catatan Singkat"
+          labelPlacement="stacked"
+          [autoGrow]="true"
+          [(ngModel)]="notes">
+        </ion-textarea>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-input
+          label="Koordinat (lat, lng)"
+          labelPlacement="stacked"
+          [(ngModel)]="coordinates">
+        </ion-input>
+      </ion-item>
+
+      <ion-button expand="block" color="primary" class="save-btn" [disabled]="saving" (click)="save()">
+        <ion-icon slot="start" name="save-outline"></ion-icon>
+        {{ saving ? 'Menyimpan...' : 'Simpan Perubahan' }}
+      </ion-button>
+
+      <ion-button expand="block" fill="outline" color="danger" class="delete-btn" (click)="confirmDelete()">
+        <ion-icon slot="start" name="trash-outline"></ion-icon>
+        Hapus Spot Ini
+      </ion-button>
+    </div>
+  }
+</ion-content>

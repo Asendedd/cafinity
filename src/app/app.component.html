@@ -1,3 +1,6 @@
 <ion-app>
   <ion-router-outlet></ion-router-outlet>
+  @if (splashVisible()) {
+    <app-splashscreen [class.splash-leave]="splashLeaving()"></app-splashscreen>
+  }
 </ion-app>

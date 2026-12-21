@@ -1,23 +1,15 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { NavController, AlertController } from '@ionic/angular';
-import { DataService } from '../data.service';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { NavController, AlertController, ToastController } from '@ionic/angular';
+import { ActivatedRoute } from '@angular/router';
 import * as L from 'leaflet';
-import { icon, Marker } from 'leaflet';
-
-const iconRetinaUrl = 'assets/icon/marker-icon-2x.png';
-const iconUrl = 'assets/icon/marker-icon.png';
-const shadowUrl = 'assets/icon/marker-shadow.png';
-const iconDefault = icon({
-  iconRetinaUrl,
-  iconUrl,
-  shadowUrl,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  tooltipAnchor: [16, -28],
-  shadowSize: [41, 41]
-});
-Marker.prototype.options.icon = iconDefault;
+import {
+  DataService,
+  JOGJA_CENTER,
+  SPOT_CATEGORIES,
+  SPOT_STATUSES,
+  SpotCategory,
+  SpotStatus,
+} from '../data.service';
 
 @Component({
   selector: 'app-createpoint',
@@ -25,77 +17,162 @@ Marker.prototype.options.icon = iconDefault;
   styleUrls: ['./createpoint.page.scss'],
   standalone: false,
 })
-export class CreatepointPage implements OnInit {
-
+export class CreatepointPage implements OnInit, OnDestroy {
   name = '';
-  coordinates = '';
+  category: SpotCategory = 'Kafe';
+  status: SpotStatus = 'Buka';
+  address = '';
+  notes = '';
+  coordinates = `${JOGJA_CENTER[0].toFixed(6)}, ${JOGJA_CENTER[1].toFixed(6)}`;
   editMode = false;
   pointKey = '';
+  saving = false;
+
+  categories = SPOT_CATEGORIES;
+  statuses = SPOT_STATUSES;
   map!: L.Map;
+  private marker?: L.Marker;
 
   private navCtrl = inject(NavController);
   private alertCtrl = inject(AlertController);
+  private toastCtrl = inject(ToastController);
   private dataService = inject(DataService);
+  private route = inject(ActivatedRoute);
 
   ngOnInit() {
-    setTimeout(() => {
-      this.map = L.map('mapcreate').setView([-7.7956, 110.3695], 13);
+    const pointKey = this.route.snapshot.queryParamMap.get('key');
+    if (pointKey) {
+      this.editMode = true;
+      this.pointKey = pointKey;
+    }
 
-      var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    setTimeout(async () => {
+      let initialCoordinates: [number, number] = [...JOGJA_CENTER];
+      if (this.editMode) {
+        const point = await this.dataService.getPoint(this.pointKey);
+        if (point) {
+          this.name = point.name;
+          this.category = point.category;
+          this.status = point.status;
+          this.address = point.address ?? '';
+          this.notes = point.notes;
+          this.coordinates = point.coordinates;
+          const parsed = this.dataService.parseCoordinates(point.coordinates);
+          if (parsed) {
+            initialCoordinates = parsed;
+          }
+        }
+      }
+
+      const mapContainer = document.getElementById('mapcreate');
+      if (!mapContainer) {
+        return;
+      }
+
+      this.map = L.map(mapContainer).setView(initialCoordinates, 14);
+      const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
       });
-
-      // Esri World Imagery
-      var esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'ESRI'
-      });
-
+      const esri = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        { attribution: 'ESRI World Imagery' }
+      );
       osm.addTo(this.map);
+      L.control.layers({ OpenStreetMap: osm, 'Esri Satelit': esri }).addTo(this.map);
 
-      // Layer control
-      var baseMaps = {
-        "OpenStreetMap": osm,
-        "Esri World Imagery": esri
-      };
-      L.control.layers(baseMaps).addTo(this.map);
+      this.marker = L.marker(initialCoordinates, {
+        draggable: true,
+        icon: this.buildPinIcon(this.category),
+      }).addTo(this.map);
 
-      var tooltip = 'Drag the marker or move the map<br>to change the coordinates<br>of the location';
-      var marker = L.marker([-7.7956, 110.3695], { draggable: true });
-      marker.addTo(this.map);
-      marker.bindPopup(tooltip);
-      marker.openPopup();
+      this.marker.bindPopup('Geser pin atau ketuk peta<br>untuk menentukan lokasi spot').openPopup();
 
-      // Dragend marker — update coordinates input
-      marker.on('dragend', (e) => {
-        let latlng = e.target.getLatLng();
-        let lat = latlng.lat.toFixed(9);
-        let lng = latlng.lng.toFixed(9);
-        this.coordinates = lat + ',' + lng;
-        console.log(this.coordinates);
+      this.marker.on('dragend', (e) => {
+        const latlng = e.target.getLatLng();
+        this.coordinates = `${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
+      });
+
+      this.map.on('click', (e: L.LeafletMouseEvent) => {
+        this.marker?.setLatLng(e.latlng);
+        this.coordinates = `${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
       });
     });
   }
 
-  async save() {
-    if (this.name && this.coordinates) {
-      try {
-        const pointData = { name: this.name, coordinates: this.coordinates };
-        if (this.editMode && this.pointKey) {
-          await this.dataService.updatePoint(this.pointKey, pointData);
-        } else {
-          await this.dataService.savePoint(pointData);
-        }
-        // back to maps
-        this.navCtrl.back();
-      } catch (error: any) {
-        const alert = await this.alertCtrl.create({
-          header: 'Save Failed',
-          message: error.message,
-          buttons: ['OK'],
-        });
-        await alert.present();
-      }
+  ionViewDidEnter() {
+    if (this.map) {
+      setTimeout(() => this.map.invalidateSize(), 150);
     }
   }
 
+  ngOnDestroy() {
+    if (this.map) {
+      this.map.remove();
+    }
+  }
+
+  onCategoryChange() {
+    if (this.marker) {
+      this.marker.setIcon(this.buildPinIcon(this.category));
+    }
+  }
+
+  private buildPinIcon(category: SpotCategory): L.DivIcon {
+    const lower = category.toLowerCase();
+    const letter = category === 'Warmindo' ? 'W' : category === 'Perpustakaan' ? 'P' : 'K';
+    return L.divIcon({
+      className: 'spot-marker-wrapper',
+      html: `<div class="spot-marker-pin spot-marker-${lower}"><span>${letter}</span></div>`,
+      iconSize: [34, 42],
+      iconAnchor: [17, 38],
+      popupAnchor: [0, -34],
+    });
+  }
+
+  async save() {
+    if (!this.name.trim()) {
+      await this.showAlert('Nama Wajib Diisi', 'Masukkan nama tempat terlebih dahulu.');
+      return;
+    }
+
+    if (!this.dataService.parseCoordinates(this.coordinates)) {
+      await this.showAlert('Koordinat Tidak Valid', 'Ketuk peta atau masukkan format latitude, longitude.');
+      return;
+    }
+
+    this.saving = true;
+    try {
+      const pointData = {
+        name: this.name,
+        category: this.category,
+        status: this.status,
+        address: this.address,
+        notes: this.notes,
+        coordinates: this.coordinates,
+      };
+      if (this.editMode && this.pointKey) {
+        await this.dataService.updatePoint(this.pointKey, pointData);
+      } else {
+        await this.dataService.savePoint(pointData);
+      }
+
+      const toast = await this.toastCtrl.create({
+        message: this.editMode ? 'Spot berhasil diperbarui!' : 'Spot baru berhasil disimpan!',
+        duration: 2200,
+        color: 'success',
+        position: 'top',
+      });
+      await toast.present();
+      this.navCtrl.back();
+    } catch (error: any) {
+      await this.showAlert('Gagal Menyimpan', error?.message || 'Periksa koneksi Firebase Anda.');
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  private async showAlert(header: string, message: string) {
+    const alert = await this.alertCtrl.create({ header, message, buttons: ['OK'] });
+    await alert.present();
+  }
 }

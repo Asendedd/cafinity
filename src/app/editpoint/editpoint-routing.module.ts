@@ -1,12 +1,12 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
-import { LoginPage } from './login.page';
+import { EditpointPage } from './editpoint.page';
 
 const routes: Routes = [
   {
-    path: '',
-    component: LoginPage
+    path: ':key',
+    component: EditpointPage
   }
 ];
 
@@ -14,4 +14,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class LoginPageRoutingModule {}
+export class EditpointPageRoutingModule {}

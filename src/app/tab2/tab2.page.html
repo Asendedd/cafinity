@@ -1,28 +1,88 @@
 <ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Daftar Spot</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/createpoint">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
   <ion-toolbar>
-    <ion-title>Jadwal</ion-title>
+    <ion-searchbar
+      placeholder="Cari spot..."
+      [(ngModel)]="searchQuery"
+      (ionInput)="applyFilters()"
+      (ionClear)="applyFilters()">
+    </ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-accordion-group>
-    <ion-accordion value="satu">
-      <ion-item slot="header" color="light"><ion-label>Senin</ion-label></ion-item>
-      <div class="ion-padding" slot="content">
-        <ion-item>
-          <ion-label>
-            <h2>Praktikum PGPBL</h2>
-            <p>Pemrograman Geospasial Perangkat Bergerak Lanjut</p>
-          </ion-label>
-        </ion-item>
-        <ion-item>
-          <ion-label>
-            <h2>Praktikum Metopen</h2>
-            <p>Metode Penelitian</p>
-          </ion-label>
-        </ion-item>
-      </div>
-    </ion-accordion>
-    <!-- Tambahkan hari lainnya sesuai modul -->
-  </ion-accordion-group>
+  <ion-refresher slot="fixed" (ionRefresh)="loadSpots($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="chip-row">
+    @for (cat of categories; track cat) {
+      <ion-chip
+        [color]="selectedCategory === cat ? 'primary' : 'medium'"
+        [outline]="selectedCategory !== cat"
+        (click)="selectCategory(cat)">
+        <ion-label>{{ cat }}</ion-label>
+      </ion-chip>
+    }
+  </div>
+
+  @if (usingDemo && !offline) {
+    <div class="simple-banner banner-gap">
+      <span>Data contoh Jogja (5 titik).</span>
+      <ion-button size="small" [disabled]="seeding" (click)="seedJogjaData()">
+        {{ seeding ? 'Menyimpan...' : 'Simpan' }}
+      </ion-button>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="simple-empty">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else if (filteredSpots.length === 0) {
+    <div class="simple-empty">
+      <p>Belum ada spot yang cocok.</p>
+      <ion-button size="small" routerLink="/tabs/tab3">Tambah Spot</ion-button>
+    </div>
+  } @else {
+    @for (spot of filteredSpots; track spot.key) {
+      <ion-card class="simple-card spot-card">
+        <ion-card-content>
+          <div class="spot-top">
+            <div class="simple-icon-dot" [class]="'spot-cat-' + spot.category.toLowerCase()">
+              <ion-icon [name]="getCategoryIcon(spot.category)"></ion-icon>
+            </div>
+            <div class="spot-info">
+              <h3>{{ spot.name }}</h3>
+              <p>{{ spot.address || 'Yogyakarta' }}</p>
+            </div>
+          </div>
+
+          <div class="simple-badge-row badge-gap">
+            <ion-badge [color]="getCategoryColor(spot.category)">{{ spot.category }}</ion-badge>
+            <ion-badge [color]="getStatusColor(spot.status)">{{ spot.status }}</ion-badge>
+          </div>
+
+          @if (spot.notes) {
+            <p class="spot-notes">{{ spot.notes }}</p>
+          }
+
+          <div class="spot-actions">
+            <ion-button size="small" fill="outline" (click)="viewOnMap(spot)">Peta</ion-button>
+            @if (!spot.isDemo) {
+              <ion-button size="small" fill="clear" (click)="editSpot(spot)">Edit</ion-button>
+              <ion-button size="small" fill="clear" color="danger" (click)="confirmDelete(spot)">Hapus</ion-button>
+            }
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+  }
 </ion-content>

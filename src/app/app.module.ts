@@ -6,16 +6,10 @@ import { IonicModule, IonicRouteStrategy } from '@ionic/angular/lazy';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-
-// Firebase
-import { initializeApp } from 'firebase/app';
-import { environment } from '../environments/environment';
-
-// Initialize Firebase
-initializeApp(environment.firebaseConfig);
+import { SplashscreenComponent } from './splashscreen/splashscreen.component';
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, SplashscreenComponent],
   imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule],
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },

@@ -1,0 +1,23 @@
+.top-action {
+  padding: 14px 16px 4px;
+}
+
+.form-card {
+  margin: 8px 16px 24px;
+}
+
+.segment-box {
+  padding: 10px 16px 8px;
+  border-bottom: 1px solid var(--ion-border-color, rgba(0, 0, 0, 0.08));
+
+  ion-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ion-color-medium);
+    margin-bottom: 6px;
+  }
+}
+
+.save-btn {
+  margin: 14px 12px 4px;
+}
