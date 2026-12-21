@@ -122,32 +122,3 @@ Tampilan berikut diambil dari build produksi aplikasi pada viewport mobile `390 
     </td>
   </tr>
 </table>
-
-## Struktur Direktori
-
-```text
-pgpbl-ionic-26/
-├── docs/screenshots/       # Tangkapan layar untuk README
-├── resources/              # Aset sumber ikon dan splash
-├── src/
-│   ├── app/
-│   │   ├── createpoint/    # Tambah spot melalui peta
-│   │   ├── editpoint/      # Edit spot dan lokasi
-│   │   ├── maps/           # Peta interaktif
-│   │   ├── splashscreen/   # Komponen splash screen
-│   │   ├── tab1/           # Beranda
-│   │   ├── tab2/           # Daftar Spot
-│   │   ├── tab3/           # Form Tambah Point
-│   │   ├── tabs/           # Navigasi bawah
-│   │   ├── data.service.ts # Akses data dan fallback demo
-│   │   └── firebase.service.ts
-│   ├── assets/             # Ikon dan aset aplikasi
-│   ├── environments/       # Konfigurasi Firebase
-│   ├── theme/              # Variabel warna
-│   ├── global.scss         # Gaya global
-│   └── index.html
-├── capacitor.config.ts
-├── ionic.config.json
-├── package.json
-└── angular.json
-```
