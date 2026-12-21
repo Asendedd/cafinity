@@ -123,43 +123,6 @@ Tampilan berikut diambil dari build produksi aplikasi pada viewport mobile `390 
   </tr>
 </table>
 
-## Menjalankan Proyek
-
-Prasyarat: Node.js 24 dan npm. Proyek ini diuji dengan Node.js `24.22.1` dan npm `11.x`.
-
-```bash
-git clone https://github.com/Asendedd/cafinity.git
-cd cafinity
-npm ci
-npm start
-```
-
-Server pengembangan berjalan di `http://localhost:4200`.
-
-### Build
-
-```bash
-npm run build
-```
-
-Hasil build produksi ditulis ke folder `www/`.
-
-### Unit test
-
-```bash
-npm test -- --watch=false
-```
-
-### Menyiapkan platform Capacitor (opsional)
-
-Repositori ini belum menyertakan folder `android/` atau `ios/`. Setelah platform ditambahkan, sinkronkan hasil build web dengan perintah berikut.
-
-```bash
-npx cap add android
-npm run build
-npx cap sync android
-```
-
 ## Struktur Direktori
 
 ```text
