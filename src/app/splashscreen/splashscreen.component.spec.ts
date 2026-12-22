@@ -18,7 +18,7 @@ describe('SplashscreenComponent', () => {
   it('renders the Cafinity splash content', () => {
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('Cafinity');
-    expect(text).toContain('Peta Kafe & Spot Nugas Yogyakarta');
+    expect(text).toContain('Peta Kafe di Yogyakarta');
     expect(fixture.nativeElement.querySelector('[role="status"]')).toBeTruthy();
   });
 });

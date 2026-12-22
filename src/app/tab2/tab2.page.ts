@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 import {
@@ -28,6 +28,7 @@ export class Tab2Page implements OnInit {
   seeding = false;
 
   private dataService = inject(DataService);
+  private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
@@ -42,7 +43,7 @@ export class Tab2Page implements OnInit {
   }
 
   ionViewWillEnter() {
-    // Sinkronkan data Firebase di belakang layar tanpa menyembunyikan daftar
+    // Simpan data Firebase
     void this.loadSpots();
   }
 
@@ -55,6 +56,8 @@ export class Tab2Page implements OnInit {
       this.applyFilters();
     } finally {
       this.loading = false;
+      // Data Firebase selesai dimuat di luar event Angular; jadwalkan render ulang.
+      this.cdr.markForCheck();
       if (event) {
         event.target.complete();
       }
@@ -160,6 +163,7 @@ export class Tab2Page implements OnInit {
       await alert.present();
     } finally {
       this.seeding = false;
+      this.cdr.markForCheck();
     }
   }
 

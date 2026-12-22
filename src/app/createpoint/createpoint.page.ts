@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { NavController, AlertController, ToastController } from '@ionic/angular';
 import { ActivatedRoute } from '@angular/router';
 import * as L from 'leaflet';
@@ -38,6 +38,7 @@ export class CreatepointPage implements OnInit, OnDestroy {
   private toastCtrl = inject(ToastController);
   private dataService = inject(DataService);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
   ngOnInit() {
     const pointKey = this.route.snapshot.queryParamMap.get('key');
@@ -64,6 +65,7 @@ export class CreatepointPage implements OnInit, OnDestroy {
         }
       }
 
+      this.cdr.markForCheck();
       const mapContainer = document.getElementById('mapcreate');
       if (!mapContainer) {
         return;
@@ -90,11 +92,13 @@ export class CreatepointPage implements OnInit, OnDestroy {
       this.marker.on('dragend', (e) => {
         const latlng = e.target.getLatLng();
         this.coordinates = `${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
+        this.cdr.markForCheck();
       });
 
       this.map.on('click', (e: L.LeafletMouseEvent) => {
         this.marker?.setLatLng(e.latlng);
         this.coordinates = `${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+        this.cdr.markForCheck();
       });
     });
   }
@@ -168,6 +172,7 @@ export class CreatepointPage implements OnInit, OnDestroy {
       await this.showAlert('Gagal Menyimpan', error?.message || 'Periksa koneksi Firebase Anda.');
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 

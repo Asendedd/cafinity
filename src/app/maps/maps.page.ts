@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 import * as L from 'leaflet';
@@ -29,6 +29,7 @@ export class MapsPage implements OnInit, OnDestroy {
   pendingFocusKey: string | null = null;
 
   private dataService = inject(DataService);
+  private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private alertCtrl = inject(AlertController);
@@ -134,6 +135,7 @@ export class MapsPage implements OnInit, OnDestroy {
     this.usingDemo = result.usingDemo;
     this.offline = !!result.offline;
     this.renderMarkers();
+    this.cdr.markForCheck();
   }
 
   selectCategory(category: string) {

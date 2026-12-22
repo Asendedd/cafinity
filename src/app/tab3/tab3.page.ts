@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 import {
@@ -33,6 +33,7 @@ export class Tab3Page {
   private router = inject(Router);
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
+  private cdr = inject(ChangeDetectorRef);
 
   applyAreaPreset(preset: { label: string; coordinates: string }) {
     this.coordinates = preset.coordinates;
@@ -81,6 +82,7 @@ export class Tab3Page {
       this.notes = '';
       this.coordinates = '-7.771200, 110.387500';
 
+      this.cdr.markForCheck();
       void this.router.navigate(['/tabs/maps']);
     } catch (error: any) {
       await this.showAlert(
@@ -89,6 +91,7 @@ export class Tab3Page {
       );
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 

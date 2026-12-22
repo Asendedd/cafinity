@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { NavController, AlertController, ToastController } from '@ionic/angular';
 import * as L from 'leaflet';
@@ -38,6 +38,7 @@ export class EditpointPage implements OnInit, OnDestroy {
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
   private dataService = inject(DataService);
+  private cdr = inject(ChangeDetectorRef);
 
   async ngOnInit() {
     this.key = this.route.snapshot.paramMap.get('key') || '';
@@ -46,10 +47,12 @@ export class EditpointPage implements OnInit, OnDestroy {
       point = await this.dataService.getPoint(this.key);
     } catch {
       this.notFound = true;
+      this.cdr.markForCheck();
       return;
     }
     if (!point) {
       this.notFound = true;
+      this.cdr.markForCheck();
       return;
     }
 
@@ -59,6 +62,7 @@ export class EditpointPage implements OnInit, OnDestroy {
     this.address = point.address ?? '';
     this.notes = point.notes;
     this.coordinates = point.coordinates;
+    this.cdr.markForCheck();
 
     const parsed = this.dataService.parseCoordinates(point.coordinates);
     if (!parsed) {
@@ -91,11 +95,13 @@ export class EditpointPage implements OnInit, OnDestroy {
       this.marker.on('dragend', (event) => {
         const latLng = event.target.getLatLng();
         this.coordinates = `${latLng.lat.toFixed(6)}, ${latLng.lng.toFixed(6)}`;
+        this.cdr.markForCheck();
       });
 
       this.map.on('click', (event: L.LeafletMouseEvent) => {
         this.marker?.setLatLng(event.latlng);
         this.coordinates = `${event.latlng.lat.toFixed(6)}, ${event.latlng.lng.toFixed(6)}`;
+        this.cdr.markForCheck();
       });
     });
   }
@@ -164,6 +170,7 @@ export class EditpointPage implements OnInit, OnDestroy {
       await this.showAlert('Gagal Menyimpan', error?.message || 'Periksa koneksi Firebase Anda.');
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 

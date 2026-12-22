@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 import { DataService, SpotsResult, StudySpot } from '../data.service';
@@ -26,6 +26,7 @@ export class Tab1Page implements OnInit {
   ramaiCount = 0;
 
   private dataService = inject(DataService);
+  private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
@@ -65,6 +66,7 @@ export class Tab1Page implements OnInit {
       this.applyResult(result);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
       if (event) {
         event.target.complete();
       }
@@ -95,6 +97,7 @@ export class Tab1Page implements OnInit {
       await alert.present();
     } finally {
       this.seeding = false;
+      this.cdr.markForCheck();
     }
   }
 
